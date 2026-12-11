@@ -1,0 +1,28 @@
+TEST CASES - Fitness Class Enrollment System
+(start every test with a fresh run; "sample data" = menu option 15)
+
+No | Test                              | Input                          | Expected                              | Actual                                | Result
+---+-----------------------------------+--------------------------------+---------------------------------------+---------------------------------------+-------
+1  | Add valid member                  | add ID 7, name Ali, plan 1     | Member added                          | Member added.                         | Pass
+2  | Duplicate ID                      | add ID 7 again                 | Error message                         | A member with this ID already exists. | Pass
+3  | Search existing member            | sample data, search 103        | Omar's record is shown                | ID: 103 | Name: Omar ...              | Pass
+4  | Search missing member             | search 999                     | Member not found                      | Member not found.                     | Pass
+5  | Invalid plan choice               | plan = 9                       | Asks again                            | Please choose 1, 2 or 3.              | Pass
+6  | Non-numeric menu input            | type abc in the menu           | Message, no crash                     | Invalid input. Please enter a number. | Pass
+7  | Number not in menu                | type 99                        | Invalid choice message                | Invalid choice. Try again.            | Pass
+8  | Empty list / tree / sort          | options 5, 6, 8 at start       | Safe messages                         | No members yet. / Tree is empty. / No members to sort. | Pass
+9  | Empty stack                       | option 14, option 13 at start  | Safe messages                         | Nothing to undo. / History is empty.  | Pass
+10 | Empty waiting list                | option 12, class 1 at start    | Shows empty                           | Waiting list of Yoga: empty           | Pass
+11 | Delete / update missing member    | options 2 and 4 with ID 99     | Member not found                      | Member not found.                     | Pass
+12 | Enroll until class is full        | sample data, enroll 101,102,103 in Yoga | 3/3 seats                    | Seats: 3/3 | Enrolled: 101 102 103    | Pass
+13 | Full class -> waiting list        | enroll 104 then 105 in Yoga    | Waiting list positions 1 and 2        | added to the waiting list (position 1/2) | Pass
+14 | Waiting list order (FIFO)         | option 12, class 1             | 104 -> 105                            | 104 -> 105, Next in line: 104         | Pass
+15 | Withdraw promotes first waiting   | withdraw 101 from Yoga         | 104 gets the seat                     | Member 104 moved from the waiting list into Yoga. | Pass
+16 | Enroll twice in same class        | enroll an enrolled member      | Error message                         | Member is already enrolled in this class. | Pass
+17 | Stack shows latest first (LIFO)   | option 13 after test 15        | Last operation on top                 | ENROLL 104 is shown first             | Pass
+18 | Undo last operation               | option 14                      | Last op reversed                      | Undo: member 104 removed from Yoga. Member 105 moved ... | Pass
+19 | Delete enrolled member            | delete 103 after enrolling     | Removed everywhere, waiting member promoted | Member 103 moved from the waiting list... Member deleted. | Pass
+20 | Delete waiting member             | delete member in waiting list  | Removed from the queue                | Waiting list no longer shows the member | Pass
+21 | BST inorder                       | sample data, option 6          | IDs 101..106 in order                 | 101 102 103 104 105 106               | Pass
+22 | BST preorder (root is 105)       | sample data, option 7          | Sara, Ahmed, Omar, Mona, Ali, Nour    | same order (root first)               | Pass
+23 | Bubble sort by name               | sample data, option 8          | Ahmed, Ali, Mona, Nour, Omar, Sara    | same order                            | Pass
