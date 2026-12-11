@@ -1,0 +1,740 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>
+using namespace std;
+
+const int MAX_MEMBERS = 100;
+const int MAX_CLASSES = 4;
+const int MAX_SEATS = 10;
+const int QUEUE_SIZE = 10;
+const int STACK_SIZE = 50;
+
+int readInt(string message);
+
+// ===== Student 1 Task: Member Management (Linked List) =====
+
+struct Member {
+    int memberID;
+    string name;
+    string phone;
+    string plan;
+
+    void display() {
+        cout << "ID: " << memberID << " | Name: " << name
+             << " | Phone: " << phone << " | Plan: " << plan << endl;
+    }
+};
+
+struct ListNode {
+    Member data;
+    ListNode* next;
+};
+
+class MemberList {
+private:
+    ListNode* head;
+    int size;
+
+public:
+    MemberList() { head = NULL; size = 0; }
+
+    ~MemberList() {
+        while (head != NULL) {
+            ListNode* temp = head;
+            head = head->next;
+            delete temp;
+        }
+    }
+
+    Member* insertMember(Member m) {
+        ListNode* newNode = new ListNode;
+        newNode->data = m;
+        newNode->next = NULL;
+        if (head == NULL) {
+            head = newNode;
+        } else {
+            ListNode* temp = head;
+            while (temp->next != NULL) temp = temp->next;
+            temp->next = newNode;
+        }
+        size++;
+        return &(newNode->data);
+    }
+
+    bool deleteMember(int id) {
+        ListNode* temp = head;
+        ListNode* prev = NULL;
+        while (temp != NULL && temp->data.memberID != id) {
+            prev = temp;
+            temp = temp->next;
+        }
+        if (temp == NULL) return false;
+        if (prev == NULL) head = temp->next;
+        else prev->next = temp->next;
+        delete temp;
+        size--;
+        return true;
+    }
+
+    Member* searchMember(int id) {
+        ListNode* temp = head;
+        while (temp != NULL) {
+            if (temp->data.memberID == id) return &(temp->data);
+            temp = temp->next;
+        }
+        return NULL;
+    }
+
+    void displayMembers() {
+        if (head == NULL) {
+            cout << "No members yet." << endl;
+            return;
+        }
+        for (ListNode* temp = head; temp != NULL; temp = temp->next) {
+            temp->data.display();
+        }
+        cout << "Total members: " << size << endl;
+    }
+
+    int copyToArray(Member arr[]) {
+        int i = 0;
+        for (ListNode* temp = head; temp != NULL; temp = temp->next) {
+            arr[i++] = temp->data;
+        }
+        return i;
+    }
+
+    int getSize() { return size; }
+};
+
+// ===== Student 2 Task: Member Search System (BST) =====
+
+struct BSTNode {
+    Member* member;
+    BSTNode* left;
+    BSTNode* right;
+
+    BSTNode(Member* m) {
+        member = m;
+        left = NULL;
+        right = NULL;
+    }
+};
+
+class MemberBST {
+private:
+    BSTNode* root;
+    int count;
+
+    BSTNode* getMin(BSTNode* node) {
+        while (node->left != NULL) {
+            node = node->left;
+        }
+        return node;
+    }
+
+    BSTNode* removeRec(BSTNode* node, int id) {
+        if (node == NULL) return NULL;
+
+        if (id < node->member->memberID) {
+            node->left = removeRec(node->left, id);
+        }
+        else if (id > node->member->memberID) {
+            node->right = removeRec(node->right, id);
+        }
+        else {
+            if (node->left == NULL && node->right == NULL) {
+                delete node;
+                return NULL;
+            }
+            else if (node->left == NULL) {
+                BSTNode* temp = node->right;
+                delete node;
+                return temp;
+            }
+            else if (node->right == NULL) {
+                BSTNode* temp = node->left;
+                delete node;
+                return temp;
+            }
+            else {
+                BSTNode* temp = getMin(node->right);
+                node->member = temp->member;
+                node->right = removeRec(node->right, temp->member->memberID);
+            }
+        }
+        return node;
+    }
+
+    void inorder(BSTNode* node) {
+        if (node == NULL) return;
+        inorder(node->left);
+        node->member->display();
+        inorder(node->right);
+    }
+
+    void preorder(BSTNode* node) {
+        if (node == NULL) return;
+        node->member->display();
+        preorder(node->left);
+        preorder(node->right);
+    }
+
+    void clear(BSTNode* node) {
+        if (node == NULL) return;
+        clear(node->left);
+        clear(node->right);
+        delete node;
+    }
+
+public:
+    MemberBST() {
+        root = NULL;
+        count = 0;
+    }
+
+    ~MemberBST() {
+        clear(root);
+    }
+
+    bool isEmpty() {
+        return root == NULL;
+    }
+
+    int getSize() {
+        return count;
+    }
+
+    Member* searchNode(int id) {
+        BSTNode* cur = root;
+        while (cur != NULL) {
+            if (id == cur->member->memberID) {
+                return cur->member;
+            }
+            else if (id < cur->member->memberID) {
+                cur = cur->left;
+            }
+            else {
+                cur = cur->right;
+            }
+        }
+        return NULL;
+    }
+
+    bool insertNode(Member* m) {
+        if (m == NULL) return false;
+
+        if (searchNode(m->memberID) != NULL) {
+            cout << "ID " << m->memberID << " already exists." << endl;
+            return false;
+        }
+
+        BSTNode* newNode = new BSTNode(m);
+
+        if (root == NULL) {
+            root = newNode;
+            count++;
+            return true;
+        }
+
+        BSTNode* cur = root;
+        BSTNode* parent = NULL;
+
+        while (cur != NULL) {
+            parent = cur;
+            if (m->memberID < cur->member->memberID) {
+                cur = cur->left;
+            }
+            else {
+                cur = cur->right;
+            }
+        }
+
+        if (m->memberID < parent->member->memberID) {
+            parent->left = newNode;
+        }
+        else {
+            parent->right = newNode;
+        }
+
+        count++;
+        return true;
+    }
+
+    bool deleteNode(int id) {
+        if (root == NULL) {
+            cout << "Tree is empty." << endl;
+            return false;
+        }
+
+        if (searchNode(id) == NULL) {
+            cout << "ID " << id << " not found." << endl;
+            return false;
+        }
+
+        root = removeRec(root, id);
+        count--;
+        return true;
+    }
+
+    void inorderTraversal() {
+        if (root == NULL) {
+            cout << "Tree is empty." << endl;
+            return;
+        }
+        inorder(root);
+    }
+
+    void preorderTraversal() {
+        if (root == NULL) {
+            cout << "Tree is empty." << endl;
+            return;
+        }
+        preorder(root);
+    }
+};
+
+// ===== Student 4 Task: Operation History (Stack) =====
+
+struct Operation {
+    char type;
+    int memberId;
+    int classId;
+};
+
+class Stack {
+private:
+    Operation arr[STACK_SIZE];
+    int top;
+
+public:
+    Stack() { top = -1; }
+
+    bool isEmpty() { return top == -1; }
+    bool isFull() { return top == STACK_SIZE - 1; }
+    int size() { return top + 1; }
+
+    bool push(Operation op) {
+        if (isFull()) return false;
+        arr[++top] = op;
+        return true;
+    }
+
+    Operation pop() { return arr[top--]; }
+
+    Operation peek() { return arr[top]; }
+
+    void displayHistory() {
+        if (isEmpty()) {
+            cout << "History is empty." << endl;
+            return;
+        }
+        for (int i = top; i >= 0; i--) {
+            cout << (arr[i].type == 'E' ? "ENROLL   " : "WITHDRAW ")
+                 << "| Member " << arr[i].memberId << " | Class " << arr[i].classId << endl;
+        }
+    }
+};
+
+// ===== Student 3 Task: Fitness Class Enrollment (Queue) =====
+
+class Queue {
+private:
+    int arr[QUEUE_SIZE];
+    int frontIndex;
+    int count;
+
+public:
+    Queue() { frontIndex = 0; count = 0; }
+
+    bool isEmpty() { return count == 0; }
+    bool isFull() { return count == QUEUE_SIZE; }
+    int size() { return count; }
+
+    bool enqueue(int id) {
+        if (isFull()) return false;
+        arr[(frontIndex + count) % QUEUE_SIZE] = id;
+        count++;
+        return true;
+    }
+
+    int dequeue() {
+        if (isEmpty()) return -1;
+        int id = arr[frontIndex];
+        frontIndex = (frontIndex + 1) % QUEUE_SIZE;
+        count--;
+        return id;
+    }
+
+    int front() {
+        if (isEmpty()) return -1;
+        return arr[frontIndex];
+    }
+
+    bool contains(int id) {
+        for (int i = 0; i < count; i++) {
+            if (arr[(frontIndex + i) % QUEUE_SIZE] == id) return true;
+        }
+        return false;
+    }
+
+    bool remove(int id) {
+        if (!contains(id)) return false;
+        int n = count;
+        for (int i = 0; i < n; i++) {
+            int x = dequeue();
+            if (x != id) enqueue(x);
+        }
+        return true;
+    }
+
+    void display() {
+        if (isEmpty()) cout << "empty";
+        for (int i = 0; i < count; i++) {
+            cout << arr[(frontIndex + i) % QUEUE_SIZE];
+            if (i < count - 1) cout << " -> ";
+        }
+        cout << endl;
+    }
+};
+
+struct FitnessClass {
+    int id;
+    string name;
+    int capacity;
+    int enrolled[MAX_SEATS];
+    int enrolledCount;
+    Queue waitlist;
+};
+
+MemberList members;
+MemberBST tree;
+Stack history;
+FitnessClass classes[MAX_CLASSES];
+
+void setupClasses() {
+    string names[MAX_CLASSES] = {"Yoga", "Zumba", "Spinning", "Boxing"};
+    int caps[MAX_CLASSES] = {3, 3, 2, 2};
+    for (int i = 0; i < MAX_CLASSES; i++) {
+        classes[i].id = i + 1;
+        classes[i].name = names[i];
+        classes[i].capacity = caps[i];
+        classes[i].enrolledCount = 0;
+    }
+}
+
+int findClass(int classId) {
+    for (int i = 0; i < MAX_CLASSES; i++) {
+        if (classes[i].id == classId) return i;
+    }
+    return -1;
+}
+
+bool isEnrolled(int c, int memberId) {
+    for (int i = 0; i < classes[c].enrolledCount; i++) {
+        if (classes[c].enrolled[i] == memberId) return true;
+    }
+    return false;
+}
+
+void addToClass(int c, int memberId) {
+    classes[c].enrolled[classes[c].enrolledCount++] = memberId;
+}
+
+void removeFromClass(int c, int memberId) {
+    int pos = 0;
+    while (classes[c].enrolled[pos] != memberId) pos++;
+    for (int i = pos; i < classes[c].enrolledCount - 1; i++) {
+        classes[c].enrolled[i] = classes[c].enrolled[i + 1];
+    }
+    classes[c].enrolledCount--;
+}
+
+void record(char type, int memberId, int classId) {
+    Operation op = {type, memberId, classId};
+    if (!history.push(op)) cout << "(History is full, this operation was not recorded.)" << endl;
+}
+
+void promoteNext(int c) {
+    if (classes[c].waitlist.isEmpty()) return;
+    int next = classes[c].waitlist.dequeue();
+    addToClass(c, next);
+    record('E', next, classes[c].id);
+    cout << "Member " << next << " moved from the waiting list into " << classes[c].name << "." << endl;
+}
+
+void showClasses() {
+    for (int c = 0; c < MAX_CLASSES; c++) {
+        cout << "Class " << classes[c].id << " - " << classes[c].name
+             << " | Seats: " << classes[c].enrolledCount << "/" << classes[c].capacity
+             << " | Enrolled: ";
+        if (classes[c].enrolledCount == 0) cout << "none ";
+        for (int i = 0; i < classes[c].enrolledCount; i++) cout << classes[c].enrolled[i] << " ";
+        cout << "| Waiting: " << classes[c].waitlist.size() << endl;
+    }
+}
+
+void enrollMember() {
+    int memberId = readInt("Member ID: ");
+    if (tree.searchNode(memberId) == NULL) {
+        cout << "Member not found." << endl;
+        return;
+    }
+    int c = findClass(readInt("Class ID (1-4): "));
+    if (c == -1) {
+        cout << "Class not found." << endl;
+    } else if (isEnrolled(c, memberId)) {
+        cout << "Member is already enrolled in this class." << endl;
+    } else if (classes[c].waitlist.contains(memberId)) {
+        cout << "Member is already in the waiting list of this class." << endl;
+    } else if (classes[c].enrolledCount < classes[c].capacity) {
+        addToClass(c, memberId);
+        record('E', memberId, classes[c].id);
+        cout << "Member enrolled in " << classes[c].name << "." << endl;
+    } else if (classes[c].waitlist.enqueue(memberId)) {
+        cout << "Class is full. Member added to the waiting list (position "
+             << classes[c].waitlist.size() << ")." << endl;
+    } else {
+        cout << "Class and waiting list are both full." << endl;
+    }
+}
+
+void withdrawMember() {
+    int memberId = readInt("Member ID: ");
+    int c = findClass(readInt("Class ID: "));
+    if (c == -1) {
+        cout << "Class not found." << endl;
+    } else if (isEnrolled(c, memberId)) {
+        removeFromClass(c, memberId);
+        record('W', memberId, classes[c].id);
+        cout << "Member withdrawn from " << classes[c].name << "." << endl;
+        promoteNext(c);
+    } else if (classes[c].waitlist.remove(memberId)) {
+        cout << "Member removed from the waiting list." << endl;
+    } else {
+        cout << "Member is not enrolled or waiting in this class." << endl;
+    }
+}
+
+void showWaitlist() {
+    int c = findClass(readInt("Class ID: "));
+    if (c == -1) {
+        cout << "Class not found." << endl;
+        return;
+    }
+    cout << "Waiting list of " << classes[c].name << ": ";
+    classes[c].waitlist.display();
+    if (!classes[c].waitlist.isEmpty()) {
+        cout << "Next in line: " << classes[c].waitlist.front() << endl;
+    }
+}
+
+// ===== Student 4 Task: Undo Operation (Stack) =====
+
+void undoLast() {
+    if (history.isEmpty()) {
+        cout << "Nothing to undo." << endl;
+        return;
+    }
+    Operation op = history.pop();
+    int c = findClass(op.classId);
+    if (op.type == 'E') {
+        if (isEnrolled(c, op.memberId)) {
+            removeFromClass(c, op.memberId);
+            cout << "Undo: member " << op.memberId << " removed from " << classes[c].name << "." << endl;
+            promoteNext(c);
+        } else {
+            cout << "Cannot undo: member is no longer in this class." << endl;
+        }
+    } else if (classes[c].enrolledCount < classes[c].capacity && !isEnrolled(c, op.memberId)
+               && tree.searchNode(op.memberId) != NULL) {
+        addToClass(c, op.memberId);
+        cout << "Undo: member " << op.memberId << " enrolled again in " << classes[c].name << "." << endl;
+    } else {
+        cout << "Cannot undo the withdraw (class is full or member was deleted)." << endl;
+    }
+}
+
+// ===== Student 5 Task: Main System & Integration =====
+
+int readInt(string message) {
+    int x;
+    while (true) {
+        cout << message;
+        if (cin >> x) {
+            cin.ignore(1000, '\n');
+            return x;
+        }
+        if (cin.eof()) exit(0);
+        cout << "Invalid input. Please enter a number." << endl;
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
+}
+
+string readText(string message) {
+    string s;
+    while (true) {
+        cout << message;
+        getline(cin, s);
+        if (cin.eof()) exit(0);
+        if (s != "") return s;
+        cout << "This field cannot be empty." << endl;
+    }
+}
+
+string readPlan() {
+    string plans[3] = {"Monthly", "Yearly", "VIP"};
+    int p = readInt("Plan (1 = Monthly, 2 = Yearly, 3 = VIP): ");
+    while (p < 1 || p > 3) {
+        cout << "Please choose 1, 2 or 3." << endl;
+        p = readInt("Plan (1 = Monthly, 2 = Yearly, 3 = VIP): ");
+    }
+    return plans[p - 1];
+}
+
+bool addMember(int id, string name, string phone, string plan) {
+    if (members.getSize() >= MAX_MEMBERS) {
+        cout << "Member list is full (" << MAX_MEMBERS << " members)." << endl;
+        return false;
+    }
+    if (id <= 0) {
+        cout << "ID must be a positive number." << endl;
+        return false;
+    }
+    if (tree.searchNode(id) != NULL) {
+        cout << "A member with this ID already exists." << endl;
+        return false;
+    }
+    Member m = {id, name, phone, plan};
+    tree.insertNode(members.insertMember(m));
+    cout << "Member added." << endl;
+    return true;
+}
+
+void addMemberMenu() {
+    int id = readInt("Member ID: ");
+    if (id <= 0) {
+        cout << "ID must be a positive number." << endl;
+        return;
+    }
+    if (tree.searchNode(id) != NULL) {
+        cout << "A member with this ID already exists." << endl;
+        return;
+    }
+    string name = readText("Name: ");
+    string phone = readText("Phone: ");
+    addMember(id, name, phone, readPlan());
+}
+
+void deleteMember() {
+    int id = readInt("Member ID to delete: ");
+    if (tree.searchNode(id) == NULL) {
+        cout << "Member not found." << endl;
+        return;
+    }
+    for (int c = 0; c < MAX_CLASSES; c++) {
+        if (isEnrolled(c, id)) {
+            removeFromClass(c, id);
+            promoteNext(c);
+        } else {
+            classes[c].waitlist.remove(id);
+        }
+    }
+    tree.deleteNode(id);
+    members.deleteMember(id);
+    cout << "Member deleted." << endl;
+}
+
+void searchMember() {
+    Member* m = tree.searchNode(readInt("Member ID to search: "));
+    if (m == NULL) cout << "Member not found." << endl;
+    else m->display();
+}
+
+void updateMember() {
+    Member* m = tree.searchNode(readInt("Member ID to update: "));
+    if (m == NULL) {
+        cout << "Member not found." << endl;
+        return;
+    }
+    m->phone = readText("New phone: ");
+    m->plan = readPlan();
+    cout << "Member updated." << endl;
+}
+
+void sortMembersByName() {
+    Member arr[MAX_MEMBERS];
+    int n = members.copyToArray(arr);
+    if (n == 0) {
+        cout << "No members to sort." << endl;
+        return;
+    }
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j].name > arr[j + 1].name) {
+                Member temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+    cout << "Members sorted by name:" << endl;
+    for (int i = 0; i < n; i++) arr[i].display();
+}
+
+void loadSampleData() {
+    addMember(105, "Sara", "01012345678", "Monthly");
+    addMember(101, "Ahmed", "01112345678", "Yearly");
+    addMember(103, "Omar", "01212345678", "VIP");
+    addMember(102, "Mona", "01512345678", "Monthly");
+    addMember(104, "Ali", "01012340000", "Monthly");
+    addMember(106, "Nour", "01112340000", "VIP");
+}
+
+int main() {
+    setupClasses();
+    int choice = -1;
+
+    while (choice != 0) {
+        cout << "\n===== FITNESS CLASS ENROLLMENT SYSTEM =====\n"
+             << " 1. Add member\n"
+             << " 2. Delete member\n"
+             << " 3. Search member by ID (BST)\n"
+             << " 4. Update member\n"
+             << " 5. Show all members (linked list)\n"
+             << " 6. Show members sorted by ID (BST inorder)\n"
+             << " 7. Show BST preorder\n"
+             << " 8. Sort members by name (bubble sort)\n"
+             << " 9. Show classes\n"
+             << "10. Enroll member in a class\n"
+             << "11. Withdraw member from a class\n"
+             << "12. Show waiting list of a class\n"
+             << "13. Show history (stack)\n"
+             << "14. Undo last operation\n"
+             << "15. Load sample data\n"
+             << " 0. Exit" << endl;
+        choice = readInt("Your choice: ");
+
+        switch (choice) {
+            case 1: addMemberMenu(); break;
+            case 2: deleteMember(); break;
+            case 3: searchMember(); break;
+            case 4: updateMember(); break;
+            case 5: members.displayMembers(); break;
+            case 6: tree.inorderTraversal(); break;
+            case 7: tree.preorderTraversal(); break;
+            case 8: sortMembersByName(); break;
+            case 9: showClasses(); break;
+            case 10: enrollMember(); break;
+            case 11: withdrawMember(); break;
+            case 12: showWaitlist(); break;
+            case 13: history.displayHistory(); break;
+            case 14: undoLast(); break;
+            case 15: loadSampleData(); break;
+            case 0: cout << "Goodbye!" << endl; break;
+            default: cout << "Invalid choice. Try again." << endl;
+        }
+    }
+    return 0;
+}
