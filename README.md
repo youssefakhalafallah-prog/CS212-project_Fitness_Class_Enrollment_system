@@ -3,7 +3,7 @@
 
 CS212 - Data Structures - Course Project (Project 19)
 Misr University for Science & Technology - College of Information Technology
-Registered practical section: 7170
+Registered practical section: 7170 - 7175
 
 A console program in C++ for managing gym members and fitness class enrollment.
 All data structures are written by us (no std::stack, std::queue, std::list or std::map).
